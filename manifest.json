@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Carrinho da Sorte",
   "version": "1.2.0",
-  "description": "Lança no carrinho da Loterias Online (Caixa) os jogos da sua lista: Mega-Sena, Lotofácil, Quina, Dupla Sena e Lotomania.",
+  "description": "Automatiza o preenchimento de vários jogos na Loterias Online: Mega da Virada, Mega-Sena, Lotofácil, Quina, Dupla Sena, Lotomania.",
   "permissions": ["storage", "scripting", "activeTab"],
   "host_permissions": ["https://*.caixa.gov.br/*", "https://loteriasonline.caixa.gov.br/*"],
   "background": { "service_worker": "background.js" },
