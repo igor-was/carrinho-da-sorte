@@ -1,0 +1,5 @@
+# listas de jogos pessoais
+*.txt
+*.zip
+.DS_Store
+Thumbs.db

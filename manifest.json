@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Carrinho da Sorte",
+  "version": "1.2.0",
+  "description": "Lança no carrinho da Loterias Online (Caixa) os jogos da sua lista: Mega-Sena, Lotofácil, Quina, Dupla Sena e Lotomania.",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "host_permissions": ["https://*.caixa.gov.br/*", "https://loteriasonline.caixa.gov.br/*"],
+  "background": { "service_worker": "background.js" },
+  "icons": { "16": "icone16.png", "32": "icone32.png", "48": "icone48.png", "128": "icone128.png" },
+  "action": {
+    "default_title": "Carrinho da Sorte",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icone16.png", "32": "icone32.png", "48": "icone48.png", "128": "icone128.png" }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.caixa.gov.br/*", "https://loteriasonline.caixa.gov.br/*"],
+      "js": ["loterias.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

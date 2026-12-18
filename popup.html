@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carrinho da Sorte</title>
+<style>
+  * { box-sizing: border-box; }
+  body { width: 380px; margin: 0; padding: 12px; font: 13px system-ui, sans-serif; color: #1d2b36; }
+  h1 { font-size: 15px; margin: 0 0 8px; color: #209869; }
+  label { display: block; font-weight: 600; margin: 8px 0 3px; }
+  /* a coluna de números fica "presa" à altura da caixa de texto e rola junto com ela */
+  .editor { position: relative; border: 1px solid #aaa; border-radius: 3px; overflow: hidden; }
+  .editor:focus-within { border-color: #209869; }
+  #numeros, textarea { font: 12px/16px ui-monospace, Consolas, monospace; padding: 4px 0; margin: 0; }
+  #numeros { position: absolute; top: 0; bottom: 0; left: 0; width: 36px; overflow: hidden; text-align: right;
+             padding-right: 6px; background: #f2f2f2; color: #999; border-right: 1px solid #ddd;
+             user-select: none; cursor: pointer; box-sizing: content-box; }
+  #numeros div { height: 16px; }
+  #numeros .ruim { background: #f8d4d0; color: #c0392b; font-weight: 700; }
+  textarea { display: block; width: calc(100% - 43px); margin-left: 43px; height: 72px; border: 0; outline: 0;
+             padding-left: 6px; resize: none; white-space: pre; overflow: auto; }
+  #loteriaAtual { font-size: 14px; font-weight: 700; padding: 6px 8px; background: #e8f5ee;
+                  border-left: 4px solid #209869; border-radius: 3px; }
+  #loteriaAtual small { display: block; font-weight: 400; font-size: 11px; color: #555; }
+  #salvo { color: #209869; }
+  #rodape { margin-top: 12px; padding-top: 8px; border-top: 1px solid #e5e5e5; text-align: center; }
+  button.apoio { flex: none; width: 100%; background: #fff4d6; color: #7a5200; border: 1px solid #f0d58c; }
+  #painelApoio { margin-top: 8px; font-size: 12px; }
+  #painelApoio p { margin: 4px 0; }
+  #painelApoio img { display: block; margin: 6px auto; image-rendering: pixelated; border: 1px solid #ddd; }
+  #painelApoio .conferir { color: #555; }
+  #painelApoio label { text-align: left; }
+  .copiar { display: flex; gap: 6px; }
+  .copiar input { flex: 1; min-width: 0; font: 11px ui-monospace, Consolas, monospace; padding: 4px; }
+  .copiar button { flex: none; padding: 4px 10px; background: #209869; color: #fff; }
+  .independente { font-size: 10px; color: #888; margin: 8px 0 0; }
+  .nota { margin-top: 8px; }
+  .linha { display: flex; gap: 8px; }
+  .linha > div { flex: 1; }
+  input[type=number] { width: 100%; padding: 4px; }
+  input.invalido { border: 2px solid #c0392b; background: #fdecea; }
+  .info { font-size: 12px; color: #555; margin-top: 3px; }
+  #ignoradas { margin: 3px 0 0; padding-left: 18px; font-size: 11px; color: #c0392b; max-height: 90px; overflow: auto; }
+  #ignoradas li { word-break: break-word; cursor: pointer; }
+  #ignoradas li:hover { text-decoration: underline; }
+  #ignoradas li.mais { cursor: default; text-decoration: none; }
+  .nota { font-size: 12px; background: #fff7e0; border: 1px solid #f0d58c; border-radius: 4px; padding: 6px 8px; }
+  .erro { color: #c0392b; }
+  .botoes { display: flex; gap: 8px; margin-top: 10px; }
+  button { flex: 1; padding: 8px; font-weight: 600; border: 0; border-radius: 4px; cursor: pointer; }
+  #iniciar { background: #209869; color: #fff; }
+  #parar { background: #c0392b; color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  #barra { height: 8px; background: #e5e5e5; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  #barra > div { height: 100%; width: 0; background: #209869; transition: width .2s; }
+  #msg { margin-top: 6px; white-space: pre-wrap; font-weight: 600; }
+  details summary { cursor: pointer; margin-top: 8px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Carrinho da Sorte</h1>
+
+  <!-- aparece quando a aba aberta não é a página de uma loteria -->
+  <div id="semLoteria" class="nota" hidden>
+    Abra no site da Caixa a página da loteria em que quer apostar e clique no ícone da extensão de novo.
+    <br><br>Loterias aceitas: <span id="listaLoterias"></span>.
+    <br><br><a href="#" id="abrirSite">Abrir loteriasonline.caixa.gov.br</a>
+  </div>
+
+  <div id="formulario" hidden>
+  <div id="loteriaAtual"></div>
+
+  <div id="nota" class="nota" hidden></div>
+  <label for="texto" id="rotuloTexto">Jogos</label>
+  <div class="editor">
+    <div id="numeros"></div>
+    <textarea id="texto" spellcheck="false" wrap="off"></textarea>
+  </div>
+  <div id="contagem" class="info"></div>
+  <div id="salvo" class="info"></div>
+  <ul id="ignoradas" hidden></ul>
+
+  <div class="linha">
+    <div><label for="inicio">Início</label><input id="inicio" type="number" min="1" value="1"></div>
+    <div><label for="fim">Fim</label><input id="fim" type="number" min="1" value="1"></div>
+  </div>
+  <div id="intervalo" class="info"></div>
+
+  <details>
+    <summary>Tempos de espera</summary>
+    <div class="linha">
+      <div><label for="esperaClique">Entre dezenas (ms)</label><input id="esperaClique" type="number" min="0" value="100"></div>
+      <div><label for="esperaCarrinho">Após carrinho (ms)</label><input id="esperaCarrinho" type="number" min="0" value="500"></div>
+    </div>
+  </details>
+
+  <div class="botoes">
+    <button id="iniciar">Lançar no carrinho</button>
+    <button id="parar" disabled>Parar</button>
+  </div>
+
+  <div id="aviso" class="info erro"></div>
+  <div id="barra"><div></div></div>
+  <div id="msg"></div>
+  </div>
+
+  <!-- apoio por Pix (o QR code fica dentro da extensão, não é carregado de nenhum site) -->
+  <div id="rodape">
+    <button id="btnApoio" class="apoio">🍀 Apoie o projeto</button>
+    <div id="painelApoio" hidden>
+      <p>Gostou da extensão? Doe qualquer valor por Pix.</p>
+      <img src="pix.png" alt="QR code Pix para doação" width="180" height="180">
+      <p class="conferir">Antes de confirmar, confira no app do banco se o recebedor é
+        <b id="pixNome"></b> (<span id="pixCidade"></span>).</p>
+      <label for="pixCodigo">Pix copia e cola</label>
+      <div class="copiar">
+        <input id="pixCodigo" readonly>
+        <button id="btnCopiar">Copiar</button>
+      </div>
+      <div id="copiado" class="info"></div>
+    </div>
+    <p class="independente">Extensão independente, sem vínculo com a Caixa Econômica Federal.</p>
+  </div>
+
+  <script src="loterias.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
